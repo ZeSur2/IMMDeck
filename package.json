@@ -1,0 +1,11 @@
+{
+  "name": "immdeck",
+  "version": "0.9.0",
+  "private": true,
+  "description": "IMMDeck - immersive poster deck",
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/cli": "8.6.2",
+    "@capacitor/core": "8.6.2"
+  }
+}
