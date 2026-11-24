@@ -1,4 +1,3 @@
-// Runs in the GitHub build after "cap add android". Small, safe tweaks only.
 const fs = require('fs');
 const run = process.env.RUN_NUMBER || '1';
 function edit(file, fn) {
@@ -9,7 +8,7 @@ function edit(file, fn) {
 }
 edit('android/app/build.gradle', s =>
   s.replace(/versionCode \d+/, 'versionCode ' + run)
-   .replace(/versionName "[^"]*"/, 'versionName "0.9.' + run + '"'));
+   .replace(/versionName "[^"]*"/, 'versionName "' + (process.env.VERSION || ('0.9.' + run)) + '"'));
 edit('android/app/src/main/AndroidManifest.xml', s =>
   s.replace('android:launchMode="singleTask"',
     'android:launchMode="singleTask"\n            android:screenOrientation="portrait"\n            android:windowSoftInputMode="adjustResize"'));
