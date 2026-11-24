@@ -14,6 +14,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Apply patches
+        run: |
+          node apply-patches.js
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "build-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add -A
+            git commit -m "Applied patches"
+            git push
+          fi
+
+      - name: Read version
+        id: ver
+        run: echo "v=$(grep -oP '(?<=<title>IMMDeck )[0-9.]+' index.html | head -1)" >> $GITHUB_OUTPUT
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -35,7 +50,7 @@ jobs:
       - name: Create Android project
         run: |
           npx cap add android
-          RUN_NUMBER=${{ github.run_number }} node patch-android.js
+          VERSION=${{ steps.ver.outputs.v }} RUN_NUMBER=${{ github.run_number }} node patch-android.js
           npx cap sync android
 
       - name: Use the fixed signing key
@@ -50,17 +65,17 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk IMMDeck.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk IMMDeck-${{ steps.ver.outputs.v }}.apk
 
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:
-          name: IMMDeck-apk
-          path: IMMDeck.apk
+          name: IMMDeck-${{ steps.ver.outputs.v }}
+          path: IMMDeck-${{ steps.ver.outputs.v }}.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: IMMDeck build ${{ github.run_number }}
-          files: IMMDeck.apk
+          tag_name: v${{ steps.ver.outputs.v }}-${{ github.run_number }}
+          name: IMMDeck ${{ steps.ver.outputs.v }}
+          files: IMMDeck-${{ steps.ver.outputs.v }}.apk
