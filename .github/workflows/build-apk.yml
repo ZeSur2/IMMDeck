@@ -55,6 +55,11 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Show signing key of this APK (must be 50:D2:02:6E... every build)
+        run: |
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $AS verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -i "SHA-256" || true
+
       - name: Name the APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk IMMDeck-${{ env.VER }}.apk
 
